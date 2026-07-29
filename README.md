@@ -27,3 +27,4 @@ npm run dev
 1. Connect the repository to Vercel.
 2. Add the environment variables above.
 3. Deploy.
+"# friendshipday" 
