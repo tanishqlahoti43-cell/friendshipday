@@ -54,6 +54,7 @@ const defaultUsers: ClientUser[] = [
   { id: "user-mouli", username: "Mouli@1", displayName: "Mouli", role: "user" },
   { id: "user-drishti", username: "Drishti@1", displayName: "Drishti", role: "user" },
   { id: "user-sarthak", username: "Sarthak@1", displayName: "Sarthak", role: "user" },
+  { id: "user-krishna", username: "Krishna@1", displayName: "krishna (kaju katli)", role: "user" },
   { id: "admin-root", username: "Admin@1", displayName: "Admin", role: "admin" },
 ];
 

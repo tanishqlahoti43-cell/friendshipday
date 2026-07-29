@@ -37,6 +37,7 @@ const seedUsers: AppUser[] = [
   { id: "user-mouli", username: "Mouli@1", displayName: "Mouli", role: "user", passwordHash: bcrypt.hashSync("Mouli@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
   { id: "user-drishti", username: "Drishti@1", displayName: "Drishti", role: "user", passwordHash: bcrypt.hashSync("Drishti@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
   { id: "user-sarthak", username: "Sarthak@1", displayName: "Sarthak", role: "user", passwordHash: bcrypt.hashSync("Sarthak@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
+  { id: "user-krishna", username: "Krishna@1", displayName: "krishna (kaju katli)", role: "user", passwordHash: bcrypt.hashSync("Krishna@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
 ];
 
 const seedSettings: AppSettings = {
