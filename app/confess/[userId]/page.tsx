@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import ConfessionForm from "@/app/components/confession-form";
-import { getDemoStore, getSettings } from "@/lib/demo-store";
+import CountdownTimer from "@/app/components/countdown-timer";
+import { getDemoStore } from "@/lib/demo-store";
+import { isRevealUnlocked } from "@/lib/time-utils";
 
 interface ConfessionPageProps {
   params: Promise<{ userId: string }>;
@@ -9,10 +11,9 @@ interface ConfessionPageProps {
 export default async function ConfessionPage({ params }: ConfessionPageProps) {
   const { userId } = await params;
   const store = getDemoStore();
-  const settings = getSettings();
 
-  // On reveal day, redirect to viewing results for this person
-  if (settings.revealMode) {
+  // On reveal day/time, redirect to viewing results for this person
+  if (isRevealUnlocked()) {
     redirect(`/results/${userId}`);
   }
 
@@ -32,11 +33,14 @@ export default async function ConfessionPage({ params }: ConfessionPageProps) {
         }}
       />
 
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto max-w-2xl space-y-6">
+        {/* Live Countdown */}
+        <CountdownTimer className="mb-4" />
+
         {/* Back link */}
         <a
           href="/members"
-          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest mb-8 transition-colors duration-200"
+          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest transition-colors duration-200"
           style={{ color: "rgba(139,92,246,0.6)" }}
         >
           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>

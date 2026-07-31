@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import type { AppUser } from "@/lib/types";
+import { isRevealUnlocked } from "@/lib/time-utils";
+import { markTargetAsSubmitted } from "@/lib/client-store";
 
 interface ConfessionFormProps {
   target: AppUser;
@@ -26,11 +28,13 @@ export default function ConfessionForm({ target }: ConfessionFormProps) {
   const [isUpdate, setIsUpdate] = useState(false);
   const [deviceId, setDeviceId] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const submissionClosed = new Date() >= new Date("2026-08-02T00:00:00");
+  const [submissionClosed, setSubmissionClosed] = useState(false);
   const chars = text.length;
   const atLimit = chars >= MAX_CHARS;
 
   useEffect(() => {
+    setSubmissionClosed(isRevealUnlocked());
+
     let devId = localStorage.getItem("friendship-day-device-id");
     if (!devId) {
       devId = "dev-" + Math.random().toString(36).substring(2, 10) + "-" + Date.now();
@@ -51,7 +55,7 @@ export default function ConfessionForm({ target }: ConfessionFormProps) {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!text.trim()) return;
+    if (!text.trim() || submissionClosed) return;
     setLoading(true);
     setError("");
 
@@ -69,6 +73,7 @@ export default function ConfessionForm({ target }: ConfessionFormProps) {
       return;
     }
 
+    markTargetAsSubmitted(target.id);
     setSubmitted(true);
     setTimeout(() => router.push("/members"), 1800);
   }
@@ -134,7 +139,7 @@ export default function ConfessionForm({ target }: ConfessionFormProps) {
       <div style={{ height: "1px", background: "linear-gradient(90deg, transparent, rgba(99,102,241,0.3), transparent)" }} />
 
       {/* Update notice */}
-      {isUpdate && (
+      {isUpdate && !submissionClosed && (
         <div
           className="rounded-2xl px-4 py-3 text-sm animate-fade-in"
           style={{
@@ -151,14 +156,14 @@ export default function ConfessionForm({ target }: ConfessionFormProps) {
       {/* Closed notice OR textarea */}
       {submissionClosed ? (
         <div
-          className="rounded-2xl px-5 py-4 text-sm"
+          className="rounded-2xl px-5 py-4 text-sm font-semibold text-center"
           style={{
             background: "rgba(30,20,70,0.5)",
-            border: "1px solid rgba(99,102,241,0.18)",
-            color: "rgba(165,180,252,0.7)",
+            border: "1px solid rgba(239,68,68,0.3)",
+            color: "rgba(252,165,165,0.9)",
           }}
         >
-          🔒 The confession window has closed. Results will be revealed anonymously on 2 August 2026.
+          🔒 Confession submissions are now closed. Results will be revealed on 2 August 2026 00:00:00 IST.
         </div>
       ) : (
         <div className="space-y-2">

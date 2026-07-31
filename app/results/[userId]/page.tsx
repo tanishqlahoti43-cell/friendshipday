@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
+import CountdownTimer from "@/app/components/countdown-timer";
 import { getConfessionsForUser, getDemoStore } from "@/lib/demo-store";
+import { isRevealUnlocked } from "@/lib/time-utils";
 
 interface ResultsPageProps {
   params: Promise<{ userId: string }>;
@@ -22,7 +24,8 @@ export default async function ResultsPage({ params }: ResultsPageProps) {
     redirect("/members");
   }
 
-  const confessions = getConfessionsForUser(userId);
+  const unlocked = isRevealUnlocked();
+  const confessions = unlocked ? await getConfessionsForUser(userId) : [];
 
   return (
     <main className="relative min-h-screen px-4 py-10 sm:px-6 lg:px-8">
@@ -48,6 +51,9 @@ export default async function ResultsPage({ params }: ResultsPageProps) {
           All Members
         </a>
 
+        {/* Live Countdown / Reveal Banner */}
+        <CountdownTimer />
+
         {/* Header */}
         <div className="glass-panel rounded-3xl p-6 sm:p-8 flex items-center gap-5">
           <div
@@ -61,19 +67,29 @@ export default async function ResultsPage({ params }: ResultsPageProps) {
           </div>
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.35em] mb-0.5" style={{ color: "rgba(139,92,246,0.8)" }}>
-              Anonymous Confessions For
+              {unlocked ? "Revealed Confessions For" : "Confessions Locked For"}
             </p>
             <h1 className="text-2xl sm:text-3xl font-black text-white">{targetUser.displayName}</h1>
             <p className="mt-1 text-xs" style={{ color: "rgba(165,180,252,0.55)" }}>
-              {confessions.length > 0
-                ? `${confessions.length} anonymous confession${confessions.length !== 1 ? "s" : ""}`
-                : "No confessions yet"}
+              {unlocked
+                ? confessions.length > 0
+                  ? `${confessions.length} anonymous confession${confessions.length !== 1 ? "s" : ""}`
+                  : "No confessions received"
+                : "Results remain locked until 2 August 2026 00:00:00 IST"}
             </p>
           </div>
         </div>
 
-        {/* Confessions */}
-        {confessions.length > 0 ? (
+        {/* Confessions list or Locked state */}
+        {!unlocked ? (
+          <div className="glass-panel rounded-3xl py-14 text-center px-6 space-y-3">
+            <p className="text-4xl mb-2">🔒</p>
+            <h3 className="text-lg font-bold text-white">Confessions Are Still Locked</h3>
+            <p className="text-sm max-w-md mx-auto" style={{ color: "rgba(165,180,252,0.65)" }}>
+              All submitted confessions will be automatically revealed on <strong>2 August 2026 00:00:00 IST</strong>.
+            </p>
+          </div>
+        ) : confessions.length > 0 ? (
           <div className="space-y-4">
             {confessions.map((entry, i) => (
               <div
@@ -110,9 +126,7 @@ export default async function ResultsPage({ params }: ResultsPageProps) {
           <div className="glass-panel rounded-3xl py-16 text-center">
             <p className="text-4xl mb-4">🌌</p>
             <p className="text-sm font-semibold" style={{ color: "rgba(165,180,252,0.6)" }}>
-              {confessions.length === 0
-                ? "No confessions have been written for this person yet."
-                : "Confessions will be revealed after August 2, 2026."}
+              No confessions were submitted for {targetUser.displayName}.
             </p>
           </div>
         )}

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getExistingConfession, getSubmittedTargetIds, saveConfession } from '@/lib/demo-store';
+import { isRevealUnlocked } from '@/lib/time-utils';
 
 function getAuthorKey(request: Request, deviceId?: string): string {
   const forwarded = request.headers.get('x-forwarded-for');
@@ -15,17 +16,24 @@ export async function GET(request: Request) {
   const deviceId = searchParams.get('deviceId') ?? undefined;
 
   const authorKey = getAuthorKey(request, deviceId);
-  const submittedTargetIds = getSubmittedTargetIds(authorKey);
+  const submittedTargetIds = await getSubmittedTargetIds(authorKey);
 
   if (!targetUserId) {
     return NextResponse.json({ submittedTargetIds });
   }
 
-  const existing = getExistingConfession(authorKey, targetUserId);
+  const existing = await getExistingConfession(authorKey, targetUserId);
   return NextResponse.json({ confession: existing, submittedTargetIds });
 }
 
 export async function POST(request: Request) {
+  if (isRevealUnlocked()) {
+    return NextResponse.json(
+      { error: 'Confession submissions are now closed.' },
+      { status: 403 }
+    );
+  }
+
   const body = await request.json();
   const { targetUserId, text, deviceId } = body as {
     targetUserId?: string;
@@ -41,10 +49,10 @@ export async function POST(request: Request) {
   }
 
   const authorKey = getAuthorKey(request, deviceId);
-  const existing = getExistingConfession(authorKey, targetUserId);
+  const existing = await getExistingConfession(authorKey, targetUserId);
 
   try {
-    const confession = saveConfession(authorKey, targetUserId, text.trim());
+    const confession = await saveConfession(authorKey, targetUserId, text.trim());
     return NextResponse.json({ confession, updated: Boolean(existing) });
   } catch (error) {
     return NextResponse.json(

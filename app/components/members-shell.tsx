@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { AppUser } from "@/lib/types";
+import CountdownTimer from "./countdown-timer";
 
 interface MembersShellProps {
   users: AppUser[];
@@ -154,6 +155,9 @@ export default function MembersShell({ users, revealMode }: MembersShellProps) {
 
   return (
     <div className="space-y-8">
+      {/* Live Countdown Banner */}
+      <CountdownTimer className="mb-4" />
+
       {/* Header */}
       <div
         className="animate-fade-in-up"

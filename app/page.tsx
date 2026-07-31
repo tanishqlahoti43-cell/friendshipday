@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import CountdownTimer from "./components/countdown-timer";
 
 /* ──────────────────────────────────────────
    Nebula canvas background
@@ -256,6 +257,14 @@ export default function Home() {
           >
             Speak what your heart couldn&apos;t.
           </p>
+        </div>
+
+        {/* Live Countdown Timer */}
+        <div
+          className="animate-fade-in-up mt-8 w-full"
+          style={{ animationDelay: "0.45s", opacity: 0, animationFillMode: "forwards" }}
+        >
+          <CountdownTimer />
         </div>
 
         {/* CTA Button */}

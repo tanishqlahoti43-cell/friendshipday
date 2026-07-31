@@ -1,32 +1,28 @@
-export type ClientUser = {
-  id: string;
-  username: string;
-  displayName: string;
-  role: "user" | "admin";
-};
+const SUBMITTED_TARGETS_KEY = "friendship-day-submitted-targets";
 
-export type ClientConfession = {
-  id: string;
-  authorKey: string;
-  targetUserId: string;
-  text: string;
-  createdAt: string;
-};
+export function getSubmittedTargetIdsLocal(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(SUBMITTED_TARGETS_KEY);
+    return raw ? (JSON.parse(raw) as string[]) : [];
+  } catch {
+    return [];
+  }
+}
 
-export type ClientSettings = {
-  revealMode: boolean;
-  updatedAt: string;
-};
+export function markTargetAsSubmitted(targetId: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    const existing = getSubmittedTargetIdsLocal();
+    if (!existing.includes(targetId)) {
+      const updated = [...existing, targetId];
+      localStorage.setItem(SUBMITTED_TARGETS_KEY, JSON.stringify(updated));
+    }
+  } catch (error) {
+    console.error("Failed to update submitted target IDs in localStorage:", error);
+  }
+}
 
-export type ClientStoreData = {
-  users: ClientUser[];
-  confessions: ClientConfession[];
-  settings: ClientSettings;
-};
-
-export const CLIENT_STORAGE_KEY = "friendship-day-demo-store";
-export const REVEAL_AT = new Date("2026-08-02T00:00:00");
-
-export function isRevealDateReached() {
-  return new Date() >= REVEAL_AT;
+export function hasSubmittedForTargetLocal(targetId: string): boolean {
+  return getSubmittedTargetIdsLocal().includes(targetId);
 }
