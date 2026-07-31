@@ -1,6 +1,8 @@
 import { getUsersForDashboard, getSettings } from "@/lib/data";
 import MembersShell from "@/app/components/members-shell";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Choose Your Confession Target · Friendship Day",
   description: "Pick a friend and send them an anonymous confession.",

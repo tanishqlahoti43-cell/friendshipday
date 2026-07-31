@@ -1,20 +1,23 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import type { AppUser, ConfessionRecord } from "./types";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+export function getSupabaseClient(): SupabaseClient | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-export function getSupabaseClient(): SupabaseClient {
-  if (!supabaseUrl || !supabaseKey) {
-    throw new Error(
-      "Supabase configuration missing! Please set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (or SUPABASE_SERVICE_ROLE_KEY) in your environment variables / .env.local file."
-    );
+  if (!url || !key) {
+    return null;
   }
-  return createClient(supabaseUrl, supabaseKey);
+  return createClient(url, key);
 }
 
 export async function fetchMembersSupabase(): Promise<AppUser[]> {
   const client = getSupabaseClient();
+  if (!client) {
+    console.warn("Supabase credentials missing, skipping database fetch.");
+    return [];
+  }
+
   const { data, error } = await client
     .from("members")
     .select("*")
@@ -35,6 +38,8 @@ export async function fetchMembersSupabase(): Promise<AppUser[]> {
 
 export async function seedMembersSupabase(members: AppUser[]): Promise<void> {
   const client = getSupabaseClient();
+  if (!client) return;
+
   const rows = members.map((m) => ({
     id: m.id,
     username: m.username,
@@ -55,6 +60,10 @@ export async function insertConfessionSupabase(
   text: string
 ): Promise<ConfessionRecord> {
   const client = getSupabaseClient();
+  if (!client) {
+    throw new Error("Supabase configuration missing!");
+  }
+
   const createdAt = new Date().toISOString();
 
   const { data, error } = await client
@@ -87,6 +96,7 @@ export async function insertConfessionSupabase(
 
 export async function deleteConfessionSupabase(id: string): Promise<void> {
   const client = getSupabaseClient();
+  if (!client) return;
   const { error } = await client.from("confessions").delete().eq("id", id);
   if (error) {
     console.error("Supabase delete error:", error);
@@ -96,6 +106,7 @@ export async function deleteConfessionSupabase(id: string): Promise<void> {
 
 export async function fetchConfessionsSupabase(targetMemberId: string): Promise<ConfessionRecord[]> {
   const client = getSupabaseClient();
+  if (!client) return [];
 
   const { data, error } = await client
     .from("confessions")
@@ -119,6 +130,7 @@ export async function fetchConfessionsSupabase(targetMemberId: string): Promise<
 
 export async function fetchSubmittedTargetIdsSupabase(authorKey: string): Promise<string[]> {
   const client = getSupabaseClient();
+  if (!client) return [];
 
   const { data, error } = await client
     .from("confessions")
