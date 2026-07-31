@@ -1,6 +1,6 @@
-import { redirect } from 'next/navigation';
-import ConfessionForm from '@/app/components/confession-form';
-import { getDemoStore, getSettings } from '@/lib/demo-store';
+import { redirect } from "next/navigation";
+import ConfessionForm from "@/app/components/confession-form";
+import { getDemoStore, getSettings } from "@/lib/demo-store";
 
 interface ConfessionPageProps {
   params: Promise<{ userId: string }>;
@@ -17,13 +17,34 @@ export default async function ConfessionPage({ params }: ConfessionPageProps) {
   }
 
   const target = store.users.find((entry) => entry.id === userId);
-  if (!target || target.role === 'admin') {
-    redirect('/dashboard');
+  if (!target || target.role === "admin") {
+    redirect("/members");
   }
 
   return (
-    <main className="min-h-screen bg-[#090714] text-slate-100 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <main className="relative min-h-screen px-4 py-10 sm:px-6 lg:px-8">
+      {/* Background nebula */}
+      <div
+        className="pointer-events-none fixed inset-0 -z-10"
+        style={{
+          background:
+            "radial-gradient(ellipse 70% 60% at 50% 30%, rgba(79,70,229,0.1) 0%, transparent 65%), radial-gradient(ellipse 50% 40% at 80% 70%, rgba(124,58,237,0.07) 0%, transparent 60%), #04030d",
+        }}
+      />
+
+      <div className="mx-auto max-w-2xl">
+        {/* Back link */}
+        <a
+          href="/members"
+          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest mb-8 transition-colors duration-200"
+          style={{ color: "rgba(139,92,246,0.6)" }}
+        >
+          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+          </svg>
+          All Members
+        </a>
+
         <ConfessionForm target={target} />
       </div>
     </main>

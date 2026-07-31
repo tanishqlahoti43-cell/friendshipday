@@ -27,10 +27,17 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const body = await request.json();
-  const { targetUserId, text, deviceId } = body as { targetUserId?: string; text?: string; deviceId?: string };
+  const { targetUserId, text, deviceId } = body as {
+    targetUserId?: string;
+    text?: string;
+    deviceId?: string;
+  };
 
   if (!targetUserId || !text?.trim()) {
-    return NextResponse.json({ error: 'Please choose a target and add some text.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Please choose a target and add some text.' },
+      { status: 400 }
+    );
   }
 
   const authorKey = getAuthorKey(request, deviceId);
@@ -40,6 +47,9 @@ export async function POST(request: Request) {
     const confession = saveConfession(authorKey, targetUserId, text.trim());
     return NextResponse.json({ confession, updated: Boolean(existing) });
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : 'Unable to save confession.' }, { status: 400 });
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Unable to save confession.' },
+      { status: 400 }
+    );
   }
 }

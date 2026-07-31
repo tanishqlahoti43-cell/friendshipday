@@ -8,20 +8,20 @@ const seedUsers: AppUser[] = [
   { id: "user-anushka", username: "Anushka@1", displayName: "Anushka", role: "user" },
   { id: "user-aaryan", username: "Aaryan@1", displayName: "Aaryan", role: "user" },
   { id: "user-deashna", username: "Deashna@1", displayName: "Deashna", role: "user" },
-  { id: "user-keshav", username: "keshav@1", displayName: "keshav", role: "user" },
+  { id: "user-keshav", username: "keshav@1", displayName: "Keshav", role: "user" },
   { id: "user-ishaan", username: "Ishaan@1", displayName: "Ishaan", role: "user" },
-  { id: "user-avinash", username: "Avinash baheti@1", displayName: "Avinash baheti", role: "user" },
-  { id: "user-karan", username: "karan@1", displayName: "karan", role: "user" },
-  { id: "user-kundan", username: "kundan partani@1", displayName: "kundan partani", role: "user" },
-  { id: "user-madhav", username: "madhav mantri@1", displayName: "madhav mantri", role: "user" },
-  { id: "user-mahika", username: "mahika didi@1", displayName: "mahika didi", role: "user" },
+  { id: "user-avinash", username: "Avinash baheti@1", displayName: "Avinash Baheti", role: "user" },
+  { id: "user-karan", username: "karan@1", displayName: "Karan", role: "user" },
+  { id: "user-kundan", username: "kundan partani@1", displayName: "Kundan Partani", role: "user" },
+  { id: "user-madhav", username: "madhav mantri@1", displayName: "Madhav Mantri", role: "user" },
+  { id: "user-mahika", username: "mahika didi@1", displayName: "Mahika Didi", role: "user" },
   { id: "user-mahimn", username: "Mahimn@1", displayName: "Mahimn", role: "user" },
   { id: "user-mansi", username: "Mansi@1", displayName: "Mansi", role: "user" },
   { id: "user-vidhi", username: "Vidhi@1", displayName: "Vidhi", role: "user" },
-  { id: "user-mokshita", username: "mokshita@1", displayName: "mokshita", role: "user" },
-  { id: "user-khwaish", username: "khwaish@1", displayName: "khwaish", role: "user" },
-  { id: "user-vandana", username: "vandana@1", displayName: "vandana", role: "user" },
-  { id: "user-angel", username: "angel@1", displayName: "angel", role: "user" },
+  { id: "user-mokshita", username: "mokshita@1", displayName: "Mokshita", role: "user" },
+  { id: "user-khwaish", username: "khwaish@1", displayName: "Khwaish", role: "user" },
+  { id: "user-vandana", username: "vandana@1", displayName: "Vandana", role: "user" },
+  { id: "user-angel", username: "angel@1", displayName: "Angel", role: "user" },
   { id: "user-meet", username: "Meet@1", displayName: "Meet", role: "user" },
   { id: "user-muskan", username: "Muskan@1", displayName: "Muskan", role: "user" },
   { id: "user-nidhi", username: "Nidhi@1", displayName: "Nidhi", role: "user" },
@@ -32,11 +32,11 @@ const seedUsers: AppUser[] = [
   { id: "user-tushar", username: "Tushar@1", displayName: "Tushar", role: "user" },
   { id: "user-tanishq", username: "Tanishq@1", displayName: "Tanishq", role: "user" },
   { id: "user-tanmay", username: "Tanmay@1", displayName: "Tanmay", role: "user" },
-  { id: "user-chehak", username: "chehak@1", displayName: "chehak", role: "user" },
+  { id: "user-chehak", username: "chehak@1", displayName: "Chehak", role: "user" },
   { id: "user-mouli", username: "Mouli@1", displayName: "Mouli", role: "user" },
   { id: "user-drishti", username: "Drishti@1", displayName: "Drishti", role: "user" },
   { id: "user-sarthak", username: "Sarthak@1", displayName: "Sarthak", role: "user" },
-  { id: "user-krishna", username: "Krishna@1", displayName: "krishna (kaju katli)", role: "user" },
+  { id: "user-krishna", username: "Krishna@1", displayName: "Krishna (Kaju Katli)", role: "user" },
 ];
 
 const seedSettings: AppSettings = {
@@ -96,57 +96,9 @@ export function saveDemoStore(data: DemoStoreData) {
   writeStore(data);
 }
 
-export function hashPassword(password: string) {
-  return bcrypt.hashSync(password, 10);
-}
-
-export function verifyPassword(password: string, hash: string) {
-  return bcrypt.compareSync(password, hash);
-}
-
-export function getUserByUsername(username: string) {
-  const store = readStore();
-  return store.users.find((user) => user.username === username) ?? null;
-}
-
-export function getUsersForDashboard(currentUserId?: string) {
+export function getUsersForDashboard() {
   const store = readStore();
   return store.users.filter((user) => user.role !== "admin");
-}
-
-export function createUser(username: string, displayName: string, role: "user" | "admin") {
-  const store = readStore();
-  const exists = store.users.some((user) => user.username === username);
-  if (exists) {
-    throw new Error("Username already exists");
-  }
-
-  const user: AppUser = {
-    id: `user-${Date.now()}`,
-    username,
-    displayName,
-    role,
-    passwordHash: hashPassword("user123"),
-    passwordChangedAt: null,
-    createdAt: new Date().toISOString(),
-  };
-
-  store.users = [...store.users, user];
-  writeStore(store);
-  return user;
-}
-
-export function resetPassword(username: string) {
-  const store = readStore();
-  const user = store.users.find((entry) => entry.username === username);
-  if (!user) {
-    throw new Error("User not found");
-  }
-
-  user.passwordHash = hashPassword("user123");
-  user.passwordChangedAt = null;
-  writeStore(store);
-  return user;
 }
 
 export function setRevealMode(enabled: boolean) {
@@ -220,9 +172,11 @@ export function saveConfession(authorKey: string, targetId: string, text: string
 
 export function getExistingConfession(authorKey: string, targetId: string) {
   const store = readStore();
-  return store.confessions.find(
-    (entry) => entry.authorKey === authorKey && entry.targetUserId === targetId,
-  ) ?? null;
+  return (
+    store.confessions.find(
+      (entry) => entry.authorKey === authorKey && entry.targetUserId === targetId,
+    ) ?? null
+  );
 }
 
 export function getSubmittedTargetIds(authorKey: string): string[] {
@@ -231,4 +185,3 @@ export function getSubmittedTargetIds(authorKey: string): string[] {
     .filter((entry) => entry.authorKey === authorKey)
     .map((entry) => entry.targetUserId);
 }
-

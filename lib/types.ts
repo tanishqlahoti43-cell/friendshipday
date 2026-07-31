@@ -1,13 +1,8 @@
-export type UserRole = "user" | "admin";
-
 export interface AppUser {
   id: string;
   username: string;
   displayName: string;
-  role: UserRole;
-  passwordHash?: string;
-  passwordChangedAt?: string | null;
-  createdAt?: string;
+  role: "user" | "admin";
 }
 
 export interface ConfessionRecord {

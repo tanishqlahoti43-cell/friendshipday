@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  display: "swap",
+  weight: ["300", "400", "500", "600", "700", "800", "900"],
 });
 
 export const metadata: Metadata = {
-  title: "Maheshwari Gen-Z Friendship Day Confessions",
-  description: "A private and elegant friendship day confession experience.",
+  title: "Friendship Day Anonymous Confessions",
+  description: "Speak what your heart couldn't. A premium cosmic platform for anonymous friendship confessions.",
+  keywords: ["friendship day", "anonymous confessions", "cosmic", "maheshwari"],
 };
 
 export default function RootLayout({
@@ -23,15 +21,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">
+    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-[#04030d]">
         <div className="flex-1">{children}</div>
-        <footer className="px-4 py-6 text-center text-sm text-slate-500">
-          developed by - dietcoke4ya | tanix maheshwari
-        </footer>
       </body>
     </html>
   );

@@ -1,69 +1,294 @@
-import Link from "next/link";
-import { getSettings } from "@/lib/demo-store";
+"use client";
 
-export default function Home() {
-  const settings = getSettings();
-  const isRevealed = settings.revealMode;
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+
+/* ──────────────────────────────────────────
+   Nebula canvas background
+   ────────────────────────────────────────── */
+
+function NebulaCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const mouseRef = useRef({ x: 0.5, y: 0.5 });
+  const rafRef = useRef<number>(0);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let w = 0, h = 0;
+    const resize = () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const onMouseMove = (e: MouseEvent) => {
+      mouseRef.current = { x: e.clientX / w, y: e.clientY / h };
+    };
+    window.addEventListener("mousemove", onMouseMove);
+
+    /* Stars */
+    const stars = Array.from({ length: 260 }, () => ({
+      x: Math.random(), y: Math.random(),
+      r: Math.random() * 1.2 + 0.2,
+      twinkle: Math.random() * Math.PI * 2,
+      speed: Math.random() * 0.02 + 0.005,
+    }));
+
+    /* Floating particles */
+    const particles = Array.from({ length: 55 }, () => ({
+      x: Math.random(), y: Math.random() + 0.2,
+      r: Math.random() * 1.5 + 0.5,
+      dx: (Math.random() - 0.5) * 0.0003,
+      dy: -(Math.random() * 0.0004 + 0.0001),
+      alpha: Math.random() * 0.6 + 0.2,
+      color: Math.random() > 0.5 ? [99, 102, 241] : [139, 92, 246],
+    }));
+
+    /* Nebula clouds */
+    const clouds = [
+      { cx: 0.15, cy: 0.25, rx: 0.35, ry: 0.28, color: "rgba(79,70,229,0.065)", phase: 0 },
+      { cx: 0.78, cy: 0.15, rx: 0.30, ry: 0.22, color: "rgba(124,58,237,0.07)", phase: 1 },
+      { cx: 0.50, cy: 0.70, rx: 0.42, ry: 0.30, color: "rgba(67,56,202,0.06)", phase: 2 },
+      { cx: 0.85, cy: 0.60, rx: 0.28, ry: 0.24, color: "rgba(109,40,217,0.055)", phase: 0.5 },
+      { cx: 0.12, cy: 0.75, rx: 0.25, ry: 0.20, color: "rgba(99,102,241,0.05)", phase: 1.5 },
+    ];
+
+    let t = 0;
+    const draw = () => {
+      t += 0.002;
+      const mx = mouseRef.current.x;
+      const my = mouseRef.current.y;
+
+      /* Background */
+      ctx.clearRect(0, 0, w, h);
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.4, 0, w * 0.5, h * 0.4, Math.max(w, h) * 0.9);
+      bg.addColorStop(0, "#08062a");
+      bg.addColorStop(0.45, "#04031a");
+      bg.addColorStop(1, "#020109");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      /* Nebula clouds */
+      clouds.forEach((c) => {
+        const ox = (mx - 0.5) * 0.018;
+        const oy = (my - 0.5) * 0.018;
+        const drift = Math.sin(t + c.phase) * 0.015;
+        const cx = (c.cx + ox + drift) * w;
+        const cy = (c.cy + oy + Math.cos(t + c.phase) * 0.01) * h;
+        const rx = c.rx * w;
+        const ry = c.ry * h;
+
+        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(rx, ry));
+        grad.addColorStop(0, c.color.replace(")", ", 2)").replace("rgba(", "rgba(").replace(", 2)", "").replace("0.0", "0.1"));
+        grad.addColorStop(0, c.color);
+        grad.addColorStop(1, "transparent");
+
+        ctx.save();
+        ctx.scale(1, ry / rx);
+        const g2 = ctx.createRadialGradient(cx, cy * (rx / ry), 0, cx, cy * (rx / ry), rx);
+        g2.addColorStop(0, c.color);
+        g2.addColorStop(1, "transparent");
+        ctx.fillStyle = g2;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy * (rx / ry), rx, rx, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      /* Stars */
+      stars.forEach((s) => {
+        const ox = (mx - 0.5) * 0.012;
+        const oy = (my - 0.5) * 0.012;
+        const x = (s.x + ox) * w;
+        const y = (s.y + oy) * h;
+        s.twinkle += s.speed;
+        const alpha = 0.3 + Math.sin(s.twinkle) * 0.4;
+        ctx.beginPath();
+        ctx.arc(x, y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(200, 210, 255, ${alpha})`;
+        ctx.fill();
+      });
+
+      /* Floating particles */
+      particles.forEach((p) => {
+        p.x += p.dx;
+        p.y += p.dy;
+        if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); }
+        const [r, g, b] = p.color;
+        const px = p.x * w, py = p.y * h;
+        const grd = ctx.createRadialGradient(px, py, 0, px, py, p.r * 2.5);
+        grd.addColorStop(0, `rgba(${r},${g},${b},${p.alpha})`);
+        grd.addColorStop(1, "transparent");
+        ctx.beginPath();
+        ctx.arc(px, py, p.r * 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = grd;
+        ctx.fill();
+      });
+
+      rafRef.current = requestAnimationFrame(draw);
+    };
+
+    rafRef.current = requestAnimationFrame(draw);
+
+    return () => {
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("mousemove", onMouseMove);
+      cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   return (
-    <main className="relative min-h-screen w-full overflow-hidden bg-[#090714] text-slate-100 flex items-center justify-center px-4 py-12">
-      {/* Background Starfield Particles */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute top-[12%] left-[15%] h-1.5 w-1.5 rounded-full bg-pink-300 animate-twinkle shadow-[0_0_8px_#f472b6]" />
-        <div className="absolute top-[25%] left-[80%] h-2 w-2 rounded-full bg-purple-200 animate-twinkle shadow-[0_0_10px_#c084fc]" style={{ animationDelay: "1s" }} />
-        <div className="absolute top-[65%] left-[10%] h-1 w-1 rounded-full bg-blue-300 animate-twinkle shadow-[0_0_6px_#93c5fd]" style={{ animationDelay: "2s" }} />
-        <div className="absolute top-[75%] left-[85%] h-2 w-2 rounded-full bg-rose-300 animate-twinkle shadow-[0_0_10px_#fda4af]" style={{ animationDelay: "1.5s" }} />
-        <div className="absolute top-[40%] left-[90%] h-1.5 w-1.5 rounded-full bg-indigo-200 animate-twinkle shadow-[0_0_8px_#c7d2fe]" style={{ animationDelay: "0.5s" }} />
-        <div className="absolute top-[85%] left-[25%] h-2 w-2 rounded-full bg-fuchsia-300 animate-twinkle shadow-[0_0_12px_#e879f9]" style={{ animationDelay: "2.5s" }} />
-      </div>
+    <canvas
+      ref={canvasRef}
+      className="absolute inset-0 w-full h-full"
+      style={{ willChange: "transform" }}
+    />
+  );
+}
 
-      {/* Circular Nebula Space Container */}
-      <div className="relative z-10 flex flex-col items-center max-w-4xl text-center">
-        {/* Animated Circular Nebula Graphic */}
-        <div className="relative mb-8 flex items-center justify-center w-72 h-72 sm:w-96 sm:h-96">
-          {/* Outer Pulsing Glow */}
-          <div className="absolute inset-0 rounded-full bg-gradient-to-r from-purple-600/40 via-pink-600/40 to-indigo-600/40 blur-3xl animate-pulse-glow" />
+/* ──────────────────────────────────────────
+   Main landing page
+   ────────────────────────────────────────── */
 
-          {/* Rotating Nebula Outer Cloud */}
-          <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_center,_transparent_40%,_rgba(236,72,153,0.3)_60%,_rgba(168,85,247,0.4)_80%,_transparent_100%)] animate-spin-slow blur-xl" />
+export default function Home() {
+  const [visible, setVisible] = useState(false);
 
-          {/* Counter-rotating Inner Nebula Ring */}
-          <div className="absolute inset-4 rounded-full border border-pink-500/20 bg-[radial-gradient(circle_at_center,_rgba(147,51,234,0.35)_0%,_rgba(219,39,119,0.25)_50%,_transparent_80%)] animate-spin-reverse-slow blur-md" />
+  useEffect(() => {
+    const id = setTimeout(() => setVisible(true), 80);
+    return () => clearTimeout(id);
+  }, []);
 
-          {/* Glowing Cosmic Ring Orbit */}
-          <div className="absolute inset-8 rounded-full border border-purple-400/30 shadow-[0_0_50px_rgba(192,132,252,0.4)] animate-spin-slow" />
+  return (
+    <main className="relative min-h-screen w-full overflow-hidden flex items-center justify-center">
+      {/* Nebula background */}
+      <NebulaCanvas />
 
-          {/* Deep Core Circular Nebula Center */}
-          <div className="relative flex flex-col items-center justify-center w-48 h-48 sm:w-64 sm:h-64 rounded-full bg-[#0d0722]/80 border border-purple-300/30 shadow-[inset_0_0_40px_rgba(236,72,153,0.5),_0_0_60px_rgba(168,85,247,0.4)] backdrop-blur-md p-6">
-            <span className="text-3xl sm:text-4xl mb-1 drop-shadow-[0_0_12px_rgba(244,114,182,0.8)]">✨</span>
-            <span className="text-xs font-medium tracking-[0.3em] uppercase text-pink-400">Cosmic Confessions</span>
+      {/* Vignette overlay */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, transparent 40%, rgba(2,1,9,0.6) 100%)",
+        }}
+      />
+
+      {/* Center content */}
+      <div
+        className="relative z-10 flex flex-col items-center text-center px-6 max-w-4xl mx-auto"
+        style={{ opacity: visible ? 1 : 0, transition: "opacity 0.8s ease" }}
+      >
+        {/* Logo orb */}
+        <div className="relative mb-10">
+          {/* Outer glow ring */}
+          <div
+            className="absolute -inset-6 rounded-full animate-pulse-glow"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(99,102,241,0.25) 0%, transparent 70%)",
+              filter: "blur(12px)",
+            }}
+          />
+          {/* Rotating orbit */}
+          <div
+            className="absolute -inset-4 rounded-full animate-spin-slow"
+            style={{
+              border: "1px solid rgba(139,92,246,0.3)",
+              boxShadow: "0 0 20px rgba(99,102,241,0.2)",
+            }}
+          />
+          {/* Core orb */}
+          <div
+            className="relative w-24 h-24 rounded-full flex items-center justify-center"
+            style={{
+              background:
+                "radial-gradient(circle at 35% 35%, rgba(99,102,241,0.9), rgba(67,56,202,0.7) 60%, rgba(30,20,80,0.95))",
+              boxShadow:
+                "0 0 40px rgba(99,102,241,0.5), 0 0 80px rgba(99,102,241,0.2), inset 0 1px 0 rgba(255,255,255,0.15)",
+              border: "1px solid rgba(139,92,246,0.5)",
+            }}
+          >
+            <span style={{ fontSize: "2.2rem", filter: "drop-shadow(0 0 8px rgba(200,210,255,0.8))" }}>✦</span>
           </div>
         </div>
 
-        {/* Hero Card Container */}
-        <div className="w-full rounded-3xl border border-purple-500/20 bg-slate-900/60 p-8 sm:p-12 backdrop-blur-2xl shadow-[0_20px_100px_-20px_rgba(168,85,247,0.35)]">
-          <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.4em] text-pink-400">
-            Maheshwari Gen-Z Friendship Day
+        {/* Title */}
+        <div
+          className="animate-fade-in-up"
+          style={{ animationDelay: "0.1s", opacity: 0, animationFillMode: "forwards" }}
+        >
+          <p
+            className="text-xs font-semibold uppercase tracking-[0.45em] mb-4"
+            style={{ color: "rgba(139,92,246,0.85)" }}
+          >
+            Maheshwari Gen‑Z &nbsp;·&nbsp; Friendship Day 2026
           </p>
-
-          <h1 className="mt-4 text-3xl sm:text-5xl font-extrabold tracking-tight text-white drop-shadow-[0_4px_20px_rgba(236,72,153,0.3)]">
-            {isRevealed ? "The confessions are revealed" : "Start writing confessions"}
+          <h1
+            className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-none"
+            style={{
+              background:
+                "linear-gradient(135deg, #e0e7ff 0%, #a5b4fc 40%, #c4b5fd 70%, #ddd6fe 100%)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              backgroundClip: "text",
+              textShadow: "none",
+              filter: "drop-shadow(0 4px 30px rgba(99,102,241,0.35))",
+            }}
+          >
+            Friendship Day
+            <br />
+            <span style={{ color: undefined }}>Anonymous Confessions</span>
           </h1>
+        </div>
 
-          <p className="mt-4 text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            {isRevealed
-              ? "All anonymous friendship confessions are now unlocked! Tap below to open tabs and explore what everyone wrote."
-              : "Share your honest, anonymous heartfelt confessions for your friends. Each person has a dedicated tab, and your identity stays completely secret."}
+        {/* Subtitle */}
+        <div
+          className="animate-fade-in-up mt-6"
+          style={{ animationDelay: "0.3s", opacity: 0, animationFillMode: "forwards" }}
+        >
+          <p
+            className="text-lg sm:text-xl font-light tracking-wide"
+            style={{ color: "rgba(196,181,253,0.8)", letterSpacing: "0.02em" }}
+          >
+            Speak what your heart couldn&apos;t.
           </p>
+        </div>
 
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              href="/dashboard"
-              className="w-full sm:w-auto rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 px-8 py-4 text-base sm:text-lg font-bold text-white shadow-[0_10px_30px_-5px_rgba(236,72,153,0.5)] transition hover:scale-[1.03] hover:shadow-[0_15px_40px_-5px_rgba(168,85,247,0.6)]"
+        {/* CTA Button */}
+        <div
+          className="animate-fade-in-up mt-12"
+          style={{ animationDelay: "0.55s", opacity: 0, animationFillMode: "forwards" }}
+        >
+          <Link
+            href="/members"
+            id="dive-into-website-btn"
+            className="btn-cosmic animate-glow-pulse inline-flex items-center gap-3 rounded-full px-10 py-5 text-base sm:text-lg font-bold"
+          >
+            <span>Dive Into Website</span>
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              strokeWidth={2.5}
             >
-              {isRevealed ? "Explore Revealed Confessions →" : "Start Writing Confessions →"}
-            </Link>
-          </div>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+            </svg>
+          </Link>
+        </div>
+
+        {/* Floating hint */}
+        <div
+          className="animate-fade-in mt-10"
+          style={{ animationDelay: "1.2s", opacity: 0, animationFillMode: "forwards" }}
+        >
+          <p className="text-xs font-medium tracking-widest uppercase" style={{ color: "rgba(99,102,241,0.5)" }}>
+            100% anonymous &nbsp;·&nbsp; No login required &nbsp;·&nbsp; Your identity stays secret
+          </p>
         </div>
       </div>
     </main>
