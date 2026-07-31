@@ -1,4 +1,3 @@
-import bcrypt from "bcryptjs";
 import type { AppSettings, AppUser, ConfessionRecord, DemoStoreData } from "./types";
 
 const STORAGE_KEY = "friendship-day-demo-store";
@@ -6,38 +5,38 @@ const REVEAL_AT = new Date("2026-08-02T00:00:00");
 let memoryStore: DemoStoreData | null = null;
 
 const seedUsers: AppUser[] = [
-  { id: "user-anushka", username: "Anushka@1", displayName: "Anushka", role: "user", passwordHash: bcrypt.hashSync("Anushka@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-aaryan", username: "Aaryan@1", displayName: "Aaryan", role: "user", passwordHash: bcrypt.hashSync("Aaryan@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-deashna", username: "Deashna@1", displayName: "Deashna", role: "user", passwordHash: bcrypt.hashSync("Deashna@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-keshav", username: "keshav@1", displayName: "keshav", role: "user", passwordHash: bcrypt.hashSync("keshav@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-ishaan", username: "Ishaan@1", displayName: "Ishaan", role: "user", passwordHash: bcrypt.hashSync("Ishaan@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-avinash", username: "Avinash baheti@1", displayName: "Avinash baheti", role: "user", passwordHash: bcrypt.hashSync("Avinash baheti@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-karan", username: "karan@1", displayName: "karan", role: "user", passwordHash: bcrypt.hashSync("karan@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-kundan", username: "kundan partani@1", displayName: "kundan partani", role: "user", passwordHash: bcrypt.hashSync("kundan partani@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-madhav", username: "madhav mantri@1", displayName: "madhav mantri", role: "user", passwordHash: bcrypt.hashSync("madhav mantri@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-mahika", username: "mahika didi@1", displayName: "mahika didi", role: "user", passwordHash: bcrypt.hashSync("mahika didi@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-mahimn", username: "Mahimn@1", displayName: "Mahimn", role: "user", passwordHash: bcrypt.hashSync("Mahimn@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-mansi", username: "Mansi@1", displayName: "Mansi", role: "user", passwordHash: bcrypt.hashSync("Mansi@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-vidhi", username: "Vidhi@1", displayName: "Vidhi", role: "user", passwordHash: bcrypt.hashSync("Vidhi@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-mokshita", username: "mokshita@1", displayName: "mokshita", role: "user", passwordHash: bcrypt.hashSync("mokshita@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-khwaish", username: "khwaish@1", displayName: "khwaish", role: "user", passwordHash: bcrypt.hashSync("khwaish@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-vandana", username: "vandana@1", displayName: "vandana", role: "user", passwordHash: bcrypt.hashSync("vandana@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-angel", username: "angel@1", displayName: "angel", role: "user", passwordHash: bcrypt.hashSync("angel@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-meet", username: "Meet@1", displayName: "Meet", role: "user", passwordHash: bcrypt.hashSync("Meet@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-muskan", username: "Muskan@1", displayName: "Muskan", role: "user", passwordHash: bcrypt.hashSync("Muskan@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-nidhi", username: "Nidhi@1", displayName: "Nidhi", role: "user", passwordHash: bcrypt.hashSync("Nidhi@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-nisha", username: "Nisha@1", displayName: "Nisha", role: "user", passwordHash: bcrypt.hashSync("Nisha@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-sahil", username: "Sahil@1", displayName: "Sahil", role: "user", passwordHash: bcrypt.hashSync("Sahil@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-shashank", username: "Shashank@1", displayName: "Shashank", role: "user", passwordHash: bcrypt.hashSync("Shashank@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-tejas", username: "Tejas@1", displayName: "Tejas", role: "user", passwordHash: bcrypt.hashSync("Tejas@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-tushar", username: "Tushar@1", displayName: "Tushar", role: "user", passwordHash: bcrypt.hashSync("Tushar@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-tanishq", username: "Tanishq@1", displayName: "Tanishq", role: "user", passwordHash: bcrypt.hashSync("Tanishq@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-tanmay", username: "Tanmay@1", displayName: "Tanmay", role: "user", passwordHash: bcrypt.hashSync("Tanmay@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-chetak", username: "chetak@1", displayName: "chetak", role: "user", passwordHash: bcrypt.hashSync("chetak@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-mouli", username: "Mouli@1", displayName: "Mouli", role: "user", passwordHash: bcrypt.hashSync("Mouli@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-drishti", username: "Drishti@1", displayName: "Drishti", role: "user", passwordHash: bcrypt.hashSync("Drishti@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-sarthak", username: "Sarthak@1", displayName: "Sarthak", role: "user", passwordHash: bcrypt.hashSync("Sarthak@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
-  { id: "user-krishna", username: "Krishna@1", displayName: "krishna (kaju katli)", role: "user", passwordHash: bcrypt.hashSync("Krishna@123", 10), passwordChangedAt: null, createdAt: new Date().toISOString() },
+  { id: "user-anushka", username: "Anushka@1", displayName: "Anushka", role: "user" },
+  { id: "user-aaryan", username: "Aaryan@1", displayName: "Aaryan", role: "user" },
+  { id: "user-deashna", username: "Deashna@1", displayName: "Deashna", role: "user" },
+  { id: "user-keshav", username: "keshav@1", displayName: "keshav", role: "user" },
+  { id: "user-ishaan", username: "Ishaan@1", displayName: "Ishaan", role: "user" },
+  { id: "user-avinash", username: "Avinash baheti@1", displayName: "Avinash baheti", role: "user" },
+  { id: "user-karan", username: "karan@1", displayName: "karan", role: "user" },
+  { id: "user-kundan", username: "kundan partani@1", displayName: "kundan partani", role: "user" },
+  { id: "user-madhav", username: "madhav mantri@1", displayName: "madhav mantri", role: "user" },
+  { id: "user-mahika", username: "mahika didi@1", displayName: "mahika didi", role: "user" },
+  { id: "user-mahimn", username: "Mahimn@1", displayName: "Mahimn", role: "user" },
+  { id: "user-mansi", username: "Mansi@1", displayName: "Mansi", role: "user" },
+  { id: "user-vidhi", username: "Vidhi@1", displayName: "Vidhi", role: "user" },
+  { id: "user-mokshita", username: "mokshita@1", displayName: "mokshita", role: "user" },
+  { id: "user-khwaish", username: "khwaish@1", displayName: "khwaish", role: "user" },
+  { id: "user-vandana", username: "vandana@1", displayName: "vandana", role: "user" },
+  { id: "user-angel", username: "angel@1", displayName: "angel", role: "user" },
+  { id: "user-meet", username: "Meet@1", displayName: "Meet", role: "user" },
+  { id: "user-muskan", username: "Muskan@1", displayName: "Muskan", role: "user" },
+  { id: "user-nidhi", username: "Nidhi@1", displayName: "Nidhi", role: "user" },
+  { id: "user-nisha", username: "Nisha@1", displayName: "Nisha", role: "user" },
+  { id: "user-sahil", username: "Sahil@1", displayName: "Sahil", role: "user" },
+  { id: "user-shashank", username: "Shashank@1", displayName: "Shashank", role: "user" },
+  { id: "user-tejas", username: "Tejas@1", displayName: "Tejas", role: "user" },
+  { id: "user-tushar", username: "Tushar@1", displayName: "Tushar", role: "user" },
+  { id: "user-tanishq", username: "Tanishq@1", displayName: "Tanishq", role: "user" },
+  { id: "user-tanmay", username: "Tanmay@1", displayName: "Tanmay", role: "user" },
+  { id: "user-chehak", username: "chehak@1", displayName: "chehak", role: "user" },
+  { id: "user-mouli", username: "Mouli@1", displayName: "Mouli", role: "user" },
+  { id: "user-drishti", username: "Drishti@1", displayName: "Drishti", role: "user" },
+  { id: "user-sarthak", username: "Sarthak@1", displayName: "Sarthak", role: "user" },
+  { id: "user-krishna", username: "Krishna@1", displayName: "krishna (kaju katli)", role: "user" },
 ];
 
 const seedSettings: AppSettings = {
@@ -110,17 +109,9 @@ export function getUserByUsername(username: string) {
   return store.users.find((user) => user.username === username) ?? null;
 }
 
-export function getUsersForDashboard(currentUserId: string) {
+export function getUsersForDashboard(currentUserId?: string) {
   const store = readStore();
-  if (isRevealDateReached()) {
-    return [];
-  }
-
-  const submitted = new Set(
-    store.confessions.filter((entry) => entry.authorUserId === currentUserId).map((entry) => entry.targetUserId),
-  );
-
-  return store.users.filter((user) => user.id !== currentUserId && user.role !== "admin" && !submitted.has(user.id));
+  return store.users.filter((user) => user.role !== "admin");
 }
 
 export function createUser(username: string, displayName: string, role: "user" | "admin") {
@@ -190,7 +181,7 @@ export function getConfessionsForUser(userId: string) {
 export function getConfessionProgress() {
   const store = readStore();
   const users = store.users.filter((user) => user.role !== "admin");
-  const submitted = new Set(store.confessions.map((entry) => entry.authorUserId));
+  const submitted = new Set(store.confessions.map((entry) => entry.authorKey));
   return users.map((user) => ({
     username: user.username,
     displayName: user.displayName,
@@ -198,18 +189,14 @@ export function getConfessionProgress() {
   }));
 }
 
-export function saveConfession(authorId: string, targetId: string, text: string) {
+export function saveConfession(authorKey: string, targetId: string, text: string) {
   const store = readStore();
   if (isRevealDateReached()) {
     throw new Error("The confession window has closed. Results will be displayed anonymously on August 2, 2026.");
   }
 
-  if (authorId === targetId) {
-    throw new Error("You cannot write a confession about yourself.");
-  }
-
   const existing = store.confessions.find(
-    (entry) => entry.authorUserId === authorId && entry.targetUserId === targetId,
+    (entry) => entry.authorKey === authorKey && entry.targetUserId === targetId,
   );
   if (existing) {
     existing.text = text;
@@ -220,7 +207,7 @@ export function saveConfession(authorId: string, targetId: string, text: string)
 
   const confession: ConfessionRecord = {
     id: `confession-${Date.now()}`,
-    authorUserId: authorId,
+    authorKey,
     targetUserId: targetId,
     text,
     createdAt: new Date().toISOString(),
@@ -231,9 +218,17 @@ export function saveConfession(authorId: string, targetId: string, text: string)
   return confession;
 }
 
-export function getExistingConfession(authorId: string, targetId: string) {
+export function getExistingConfession(authorKey: string, targetId: string) {
   const store = readStore();
   return store.confessions.find(
-    (entry) => entry.authorUserId === authorId && entry.targetUserId === targetId,
+    (entry) => entry.authorKey === authorKey && entry.targetUserId === targetId,
   ) ?? null;
 }
+
+export function getSubmittedTargetIds(authorKey: string): string[] {
+  const store = readStore();
+  return store.confessions
+    .filter((entry) => entry.authorKey === authorKey)
+    .map((entry) => entry.targetUserId);
+}
+

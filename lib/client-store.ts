@@ -50,7 +50,7 @@ const defaultUsers: ClientUser[] = [
   { id: "user-tushar", username: "Tushar@1", displayName: "Tushar", role: "user" },
   { id: "user-tanishq", username: "Tanishq@1", displayName: "Tanishq", role: "user" },
   { id: "user-tanmay", username: "Tanmay@1", displayName: "Tanmay", role: "user" },
-  { id: "user-chetak", username: "chetak@1", displayName: "chetak", role: "user" },
+  { id: "user-chehak", username: "chehak@1", displayName: "chehak", role: "user" },
   { id: "user-mouli", username: "Mouli@1", displayName: "Mouli", role: "user" },
   { id: "user-drishti", username: "Drishti@1", displayName: "Drishti", role: "user" },
   { id: "user-sarthak", username: "Sarthak@1", displayName: "Sarthak", role: "user" },

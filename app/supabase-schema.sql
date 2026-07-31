@@ -10,12 +10,11 @@ create table if not exists users (
 
 create table if not exists confessions (
   id uuid primary key default gen_random_uuid(),
-  author_user_id uuid not null references users(id) on delete cascade,
+  author_key text not null,
   target_user_id uuid not null references users(id) on delete cascade,
   text text not null,
   created_at timestamptz default now(),
-  constraint confessions_unique_pair unique(author_user_id, target_user_id),
-  constraint confessions_no_self check (author_user_id <> target_user_id)
+  constraint confessions_unique_pair unique(author_key, target_user_id)
 );
 
 create table if not exists settings (

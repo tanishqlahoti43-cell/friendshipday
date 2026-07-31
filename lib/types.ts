@@ -5,14 +5,14 @@ export interface AppUser {
   username: string;
   displayName: string;
   role: UserRole;
-  passwordHash: string;
-  passwordChangedAt: string | null;
-  createdAt: string;
+  passwordHash?: string;
+  passwordChangedAt?: string | null;
+  createdAt?: string;
 }
 
 export interface ConfessionRecord {
   id: string;
-  authorUserId: string;
+  authorKey: string;
   targetUserId: string;
   text: string;
   createdAt: string;
