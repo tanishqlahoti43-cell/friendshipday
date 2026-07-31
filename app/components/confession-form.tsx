@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import type { AppUser } from "@/lib/types";
 import { isRevealUnlocked } from "@/lib/time-utils";
-import { markTargetAsSubmitted } from "@/lib/client-store";
 
 interface ConfessionFormProps {
   target: AppUser;
@@ -73,7 +72,7 @@ export default function ConfessionForm({ target }: ConfessionFormProps) {
       return;
     }
 
-    markTargetAsSubmitted(target.id);
+
     setSubmitted(true);
     setTimeout(() => router.push("/members"), 1800);
   }

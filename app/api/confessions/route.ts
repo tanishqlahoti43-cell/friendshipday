@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getExistingConfession, getSubmittedTargetIds, saveConfession } from '@/lib/demo-store';
+import { getExistingConfession, getSubmittedTargetIds, saveConfession } from '@/lib/data';
 import { isRevealUnlocked } from '@/lib/time-utils';
 
 function getAuthorKey(request: Request, deviceId?: string): string {

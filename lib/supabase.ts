@@ -1,5 +1,5 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
-import type { ConfessionRecord } from "./types";
+import type { AppUser, ConfessionRecord } from "./types";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -11,6 +11,42 @@ export function getSupabaseClient(): SupabaseClient {
     );
   }
   return createClient(supabaseUrl, supabaseKey);
+}
+
+export async function fetchMembersSupabase(): Promise<AppUser[]> {
+  const client = getSupabaseClient();
+  const { data, error } = await client
+    .from("members")
+    .select("*")
+    .order("display_name", { ascending: true });
+
+  if (error) {
+    console.error("Supabase fetch members error:", error);
+    throw new Error(`Supabase operation failed: ${error.message}`);
+  }
+
+  return (data || []).map((row) => ({
+    id: row.id,
+    username: row.username,
+    displayName: row.display_name,
+    role: row.role as "user" | "admin",
+  }));
+}
+
+export async function seedMembersSupabase(members: AppUser[]): Promise<void> {
+  const client = getSupabaseClient();
+  const rows = members.map((m) => ({
+    id: m.id,
+    username: m.username,
+    display_name: m.displayName,
+    role: m.role || "user",
+  }));
+
+  const { error } = await client.from("members").upsert(rows, { onConflict: "id" });
+  if (error) {
+    console.error("Supabase seed members error:", error);
+    throw new Error(`Supabase seed members failed: ${error.message}`);
+  }
 }
 
 export async function insertConfessionSupabase(
@@ -47,6 +83,15 @@ export async function insertConfessionSupabase(
     text: data.confession_text,
     createdAt: data.created_at,
   };
+}
+
+export async function deleteConfessionSupabase(id: string): Promise<void> {
+  const client = getSupabaseClient();
+  const { error } = await client.from("confessions").delete().eq("id", id);
+  if (error) {
+    console.error("Supabase delete error:", error);
+    throw new Error(`Supabase delete failed: ${error.message}`);
+  }
 }
 
 export async function fetchConfessionsSupabase(targetMemberId: string): Promise<ConfessionRecord[]> {

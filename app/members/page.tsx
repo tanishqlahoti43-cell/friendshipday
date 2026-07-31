@@ -1,4 +1,4 @@
-import { getUsersForDashboard, getSettings } from "@/lib/demo-store";
+import { getUsersForDashboard, getSettings } from "@/lib/data";
 import MembersShell from "@/app/components/members-shell";
 
 export const metadata = {
@@ -6,8 +6,8 @@ export const metadata = {
   description: "Pick a friend and send them an anonymous confession.",
 };
 
-export default function MembersPage() {
-  const users = getUsersForDashboard();
+export default async function MembersPage() {
+  const users = await getUsersForDashboard();
   const settings = getSettings();
 
   return (

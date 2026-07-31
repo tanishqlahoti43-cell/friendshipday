@@ -3,10 +3,12 @@ import {
   fetchConfessionsSupabase,
   fetchSubmittedTargetIdsSupabase,
   insertConfessionSupabase,
+  fetchMembersSupabase,
+  seedMembersSupabase,
 } from "./supabase";
-import type { AppSettings, AppUser, ConfessionRecord, DemoStoreData } from "./types";
+import type { AppSettings, AppUser, ConfessionRecord } from "./types";
 
-const seedUsers: AppUser[] = [
+export const seedUsers: AppUser[] = [
   { id: "user-anushka", username: "Anushka@1", displayName: "Anushka", role: "user" },
   { id: "user-aaryan", username: "Aaryan@1", displayName: "Aaryan", role: "user" },
   { id: "user-deashna", username: "Deashna@1", displayName: "Deashna", role: "user" },
@@ -45,16 +47,18 @@ export function isRevealDateReached() {
   return isRevealUnlocked();
 }
 
-export function getDemoStore(): DemoStoreData {
-  return {
-    users: seedUsers,
-    confessions: [],
-    settings: getSettings(),
-  };
+export async function getUsersForDashboard(): Promise<AppUser[]> {
+  let members = await fetchMembersSupabase();
+  if (!members || members.length === 0) {
+    await seedMembersSupabase(seedUsers);
+    members = await fetchMembersSupabase();
+  }
+  return members.filter((user) => user.role !== "admin");
 }
 
-export function getUsersForDashboard() {
-  return seedUsers.filter((user) => user.role !== "admin");
+export async function getMemberById(userId: string): Promise<AppUser | undefined> {
+  const members = await getUsersForDashboard();
+  return members.find((u) => u.id === userId);
 }
 
 export function getSettings(): AppSettings {
